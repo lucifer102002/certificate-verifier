@@ -1,0 +1,30 @@
+[
+  {
+    "id": "CERT001",
+    "name": "John Doe",
+    "program": "BSc Cybersecurity & Digital Forensics",
+    "duration": "3 Years",
+    "issueDate": "2026-01-15"
+  },
+  {
+    "id": "CERT002",
+    "name": "Jane Smith",
+    "program": "Certified Ethical Hacker (CEH)",
+    "duration": "40 Hours",
+    "issueDate": "2026-02-01"
+  },
+  {
+    "id": "CERT003",
+    "name": "Alice Johnson",
+    "program": "Offensive Security Certified Professional (OSCP)",
+    "duration": "90 Days",
+    "issueDate": "2026-02-10"
+  },
+  {
+    "id": "CERT004",
+    "name": "Bob Wilson",
+    "program": "Penetration Testing Bootcamp",
+    "duration": "6 Months",
+    "issueDate": "2026-01-20"
+  }
+]

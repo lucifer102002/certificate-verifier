@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Verifier</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 { color: #333; margin-bottom: 30px; font-size: 2.2em; }
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        input:focus { 
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+            transform: translateY(-2px);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(102,126,234,0.4); }
+        button:active { transform: translateY(0); }
+        #result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .valid { background: #d4edda; border: 2px solid #c3e6cb; color: #155724; }
+        .invalid { background: #f8d7da; border: 2px solid #f5c6cb; color: #721c24; }
+        .cert-details { text-align: left; margin-top: 15px; }
+        .cert-details p {
+            background: rgba(255,255,255,0.8);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            font-weight: 500;
+        }
+        .loading { color: #666; font-style: italic; }
+        .sample-ids { 
+            margin-top: 20px; 
+            font-size: 14px; 
+            color: #666; 
+            background: rgba(102,126,234,0.1);
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Certificate Verifier</h1>
+        <div class="input-group">
+            <input type="text" id="certId" placeholder="Enter Certificate ID (e.g., CERT001)" maxlength="20">
+        </div>
+        <button onclick="verifyCertificate()">Verify Certificate</button>
+        <div id="result">Enter a certificate ID above to verify authenticity</div>
+        <div class="sample-ids">
+            💡 Sample IDs: CERT001, CERT002, CERT003
+        </div>
+    </div>
+
+    <script>
+        async function verifyCertificate() {
+            const certId = document.getElementById('certId').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('result');
+            
+            if (!certId) {
+                resultDiv.innerHTML = '<div class="invalid">Please enter a Certificate ID</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="loading">🔍 Verifying certificate...</div>';
+            
+            try {
+                const response = await fetch('certificates.json');
+                const certificates = await response.json();
+                const certificate = certificates.find(cert => cert.id === certId);
+                
+                if (certificate) {
+                    resultDiv.className = 'valid';
+                    resultDiv.innerHTML = `
+                        <h3>✅ Valid Certificate</h3>
+                        <div class="cert-details">
+                            <p><strong>Name:</strong> ${certificate.name}</p>
+                            <p><strong>Program:</strong> ${certificate.program}</p>
+                            <p><strong>Duration:</strong> ${certificate.duration}</p>
+                            <p><strong>Issue Date:</strong> ${certificate.issueDate}</p>
+                            <p><strong>Certificate ID:</strong> ${certificate.id}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.className = 'invalid';
+                    resultDiv.innerHTML = `
+                        <h3>❌ Invalid Certificate</h3>
+                        <p>Certificate ID <strong>${certId}</strong> not found in database.</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'invalid';
+                resultDiv.innerHTML = '<div>⚠️ Error loading certificate database. Please try again.</div>';
+            }
+        }
+
+        // Allow Enter key to verify
+        document.getElementById('certId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') verifyCertificate();
+        });
+    </script>
+</body>
+</html>
